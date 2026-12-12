@@ -44,6 +44,8 @@ pub const TOKEN: AccountId = [0x30; 32];
 pub const USD: AccountId = [0x31; 32];
 pub const POOL: u128 = 1_000_000;
 pub const BOND: u128 = 500_000;
+/// The seller holds this many pools and bonds, to open several sales.
+pub const FUNDS: u128 = 10;
 
 pub const SELLER: AccountId = [1; 32];
 pub const ALICE: AccountId = [10; 32];
@@ -106,8 +108,8 @@ impl Sim {
         state.program.set_program_id(PROGRAM);
         let root = Root { head: state.program.head(), deployer: SELLER, tokens: TOKENS };
         sim.accounts.insert((state_account(&PROGRAM), PROGRAM), borsh::to_vec(&root).unwrap());
-        sim.ledger.insert((TOKEN, Holder::Account(SELLER)), POOL);
-        sim.ledger.insert((USD, Holder::Account(SELLER)), BOND);
+        sim.ledger.insert((TOKEN, Holder::Account(SELLER)), FUNDS * POOL);
+        sim.ledger.insert((USD, Holder::Account(SELLER)), FUNDS * BOND);
         sim.sync();
         Rc::new(RefCell::new(sim))
     }
@@ -454,9 +456,13 @@ impl Wallet for SellerWallet {
 }
 
 pub fn config(account: AccountId) -> Config {
+    config_with(account, PROGRAM)
+}
+
+pub fn config_with(account: AccountId, program: AccountId) -> Config {
     Config {
         network: "regtest".into(),
-        program_id: hex::encode(PROGRAM),
+        program_id: hex::encode(program),
         state_account: String::new(),
         account: hex::encode(account),
     }
@@ -467,7 +473,12 @@ pub type Seller = Fundraise<SimMonero, SellerWallet, MemLez>;
 
 /// The module as a buyer (or anyone without a seller's wallet).
 pub fn buyer(w: &World, account: AccountId) -> Buyer {
-    Fundraise { monero: SimMonero(w.clone()), wallet: BuyerWallet(w.clone()), lez: MemLez(w.clone()), config: config(account) }
+    Fundraise {
+        monero: SimMonero(w.clone()),
+        wallet: BuyerWallet(w.clone()),
+        lez: MemLez(w.clone()),
+        config: config(account),
+    }
 }
 
 /// The module as the seller, with the sale address's wallet.
@@ -487,6 +498,11 @@ pub fn seller_with(w: &World, forgets: BTreeSet<Hash>, unsigned: BTreeSet<Hash>)
 /// A sale opened by the seller through the module, with [`Sim::terms`].
 pub fn open(w: &World) -> SaleId {
     let terms = w.borrow().terms();
+    open_with(w, terms)
+}
+
+/// A sale opened by the seller through the module.
+pub fn open_with(w: &World, terms: Terms) -> SaleId {
     let s = seller(w);
     let ix = s.open_sale(&ATTESTATION, [0; 32], terms).unwrap();
     match s.submit(&ix).unwrap() {
