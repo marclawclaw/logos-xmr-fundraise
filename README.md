@@ -211,9 +211,19 @@ register for a fresh account.
 | `program/fundraise_program_types` | The program's messages, record layout, token calls and the client's dry run. |
 | `program/methods` | The guest (`guest/src/bin/fundraise.rs`), built with risc0-build, and `cycles`, which measures it. |
 
-The Monero light client and evidence checks (`zxmr-monero`) and the
-attestation program's types come from zXMR, pinned by git revision, until they
-move to [logos-monero-attestation](https://github.com/marclawclaw/logos-monero-attestation).
+The Monero light client and evidence checks (`monero-lightclient`) and the
+attestation program's types (`monero-attestation-types`) come from
+[logos-monero-attestation](https://github.com/marclawclaw/logos-monero-attestation),
+pinned by its tag `v0.1.0`. A sale reads an attestation program deployed
+from that repository's guest: `OpenSale` names it by its account and the
+hash of its config, whose domain tag is `"Monero attestation config v1"`.
+
+The module reads Monero from `monero_node_module` itself (`/get_transactions`
+and `get_block`, about 40 lines) rather than through
+`monero_attestation_module`'s `evidence` and `block`. Calling that module
+would add a flake input and a module to install, and remove no code: the
+tests and the regtest test still need a node stand-in. Worth revisiting once
+the attestation module is in a catalogue.
 
 ## Cycles
 
@@ -231,6 +241,10 @@ Monero check, so every message fits in one transaction:
 | Claim | 53,000 | 2 | 0 | 641 |
 | ReleaseBond | 45,000 | 1 | 0 | 821 |
 | ReclaimPool | 43,000 | 1 | 0 | 821 |
+
+Measured on logos-monero-attestation v0.1.0's crates; on zXMR's, before the
+switch, every count was within 0.5% of these (the same code; `Register`
+varies by a few thousand cycles with its random proof).
 
 `Register` is one payment proof; `RegisterKeyImage` one key image proof;
 `ReportSpend` reads a transaction's key images and needs no curve
@@ -293,18 +307,18 @@ Done:
   registered key images), tested in memory.
 * The guest (`program/methods`), adapted from zXMR's, and its cycles above.
   CI checks it with clippy on the host target; it does not build the ELF.
+* On logos-monero-attestation v0.1.0's crates in place of zXMR's.
 * A regtest test of the module (`module/rust-lib/tests/regtest.rs`, ignored by
   default): register from the wallet's tx key and from a given key, the
   seller's key images, an early spend found by `scan_spends` and reported.
-  It passes locally (68 s, monero v0.18.5.5).
+  It passes locally (about a minute, monero v0.18.5.5).
 
 Next:
 
 1. Deploy to a LEZ sequencer and drive a sale end to end, measuring whole
    transactions (zXMR's `smoke`).
 2. The fundraise UI, a Basecamp app of its own in this repo.
-3. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
-   crates to logos-monero-attestation once they move.
+3. Later: private proof checks as in zXMR's docs/gas.md.
 
 No contribution index on chain: a per-account or per-sale list would cost
 every `Register` another claimed record (more cycles and bytes) and grow
