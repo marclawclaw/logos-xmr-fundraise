@@ -59,6 +59,28 @@ jobs:
       - run: cargo test --manifest-path program/Cargo.toml --locked
       - run: cargo build --manifest-path program/Cargo.toml -p fundraise_program_types --locked --no-default-features --target riscv32imac-unknown-none-elf
 
+  guest:
+    # The guest and the cycle host, checked on the host target: the ELFs
+    # need the risc0 toolchain (RISC0_SKIP_BUILD skips them). README.md's
+    # cycle table comes from a local build.
+    runs-on: ubuntu-latest
+    env:
+      RISC0_SKIP_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            program/methods
+            program/methods/guest
+      - run: cargo fmt --manifest-path program/methods/Cargo.toml --all --check
+      - run: cargo fmt --manifest-path program/methods/guest/Cargo.toml --check
+      - run: cargo clippy --manifest-path program/methods/guest/Cargo.toml --locked --bins -- -D warnings
+      - run: cargo clippy --manifest-path program/methods/Cargo.toml --locked --workspace --all-targets -- -D warnings
+
   no-std:
     # The sale logic must build without std to run in a RISC Zero guest (the LEZ program).
     runs-on: ubuntu-latest
