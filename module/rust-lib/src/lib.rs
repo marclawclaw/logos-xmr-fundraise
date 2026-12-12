@@ -76,12 +76,23 @@ pub struct Evidence {
 pub trait Monero {
     /// A transaction in a block, with its inclusion proof.
     fn evidence(&self, txid: &str) -> Result<Evidence>;
+    /// The hashes of the transactions in the block at `height`, the miner's
+    /// left out, as hex.
+    fn block_txids(&self, height: u64) -> Result<Vec<String>>;
 }
 
 /// [`Monero`] read from a monerod ([`Node`]).
 pub struct NodeMonero<N>(pub N);
 
 impl<N: Node> Monero for NodeMonero<N> {
+    fn block_txids(&self, height: u64) -> Result<Vec<String>> {
+        let r = self.0.json_rpc("get_block", serde_json::json!({ "height": height }))?;
+        Ok(r["tx_hashes"]
+            .as_array()
+            .map(|a| a.iter().filter_map(|h| h.as_str().map(str::to_owned)).collect())
+            .unwrap_or_default())
+    }
+
     fn evidence(&self, txid: &str) -> Result<Evidence> {
         let tx_hash = hash(txid)?;
         let r = self.0.endpoint("/get_transactions", serde_json::json!({ "txs_hashes": [txid] }))?;
@@ -258,6 +269,36 @@ pub fn reply<T: Serialize>(r: Result<T>, network: Option<Network>) -> String {
     }
 }
 
+/// A transaction spending an output registered to a sale, its key image
+/// registered: [`Fundraise::report_spend`] burns the bond with it if it is at
+/// or below the window's end and confirmed.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Spend {
+    /// The spending transaction, as hex.
+    pub txid: String,
+    /// Its block's height.
+    pub height: u64,
+    /// The registered key image it spends.
+    pub key_image: Hash,
+    /// The output it spends.
+    pub one_time_key: Hash,
+}
+
+/// A page of sales, and the number the next sale will get.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct SalesView {
+    /// The sales, in order.
+    pub sales: Vec<Sale>,
+    /// The number the next sale will get: sales run from 1 to `next - 1`.
+    pub next: SaleId,
+}
+
+/// The most blocks [`Fundraise::scan_spends`] reads in one call.
+pub const MAX_SCAN_BLOCKS: u64 = 1_000;
+
+/// The most sales [`Fundraise::sales`] returns in one call.
+pub const MAX_SALES: u64 = 100;
+
 /// What [`Fundraise::key_images`] found for a sale.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeyImages {
@@ -372,6 +413,59 @@ impl<M: Monero, W: Wallet, L: Lez> Fundraise<M, W, L> {
         let s = self.sale(sale)?;
         let c = self.read(|p| p.fundraise.contribution(&s.source.program, one_time_key).copied())?;
         Ok(c.filter(|c| c.sale == sale))
+    }
+
+    /// Up to `limit` sales (at most [`MAX_SALES`]) from number `from` up, in
+    /// order, and the number the next sale will get. Sales are numbered from
+    /// 1 and never removed, so a UI pages through them with these.
+    pub fn sales(&self, from: SaleId, limit: u64) -> Result<(Vec<Sale>, SaleId)> {
+        let next = self.root()?.head.globals.next_sale;
+        let from = from.max(1);
+        let end = from.saturating_add(limit.min(MAX_SALES)).min(next);
+        let sales = self.read(|p| (from..end).filter_map(|id| p.fundraise.sale(id).copied()).collect())?;
+        Ok((sales, next))
+    }
+
+    /// A watcher's scan: the transactions in Monero blocks `from` to `to`
+    /// (at most [`MAX_SCAN_BLOCKS`], and only those in `sale`'s window, where
+    /// a spend breaks the terms) that spend an output whose key image `sale`
+    /// registered. Each can go to [`Fundraise::report_spend`] once confirmed.
+    /// Spends of outputs whose key images are not registered yet are not
+    /// found: their key image deadline catches them.
+    pub fn scan_spends(&self, sale: SaleId, from: u64, to: u64) -> Result<Vec<Spend>> {
+        let s = self.sale(sale)?;
+        if to.saturating_sub(from) >= MAX_SCAN_BLOCKS {
+            return Err(format!("scan at most {MAX_SCAN_BLOCKS} blocks at once"));
+        }
+        let (from, to) = (from.max(s.terms.start_height), to.min(s.terms.end_height));
+        let program = s.source.program;
+        let mut found = Vec::new();
+        for height in from..=to {
+            for txid in self.monero.block_txids(height)? {
+                let e = self.monero.evidence(&txid)?;
+                let tx = parse(&e.tx)?;
+                if tx.key_images.is_empty() {
+                    continue;
+                }
+                let spent = self.read(|p| {
+                    let f = &p.fundraise;
+                    tx.key_images
+                        .iter()
+                        .filter_map(|ki| {
+                            let otk = f.registered_key_image(&program, ki)?;
+                            f.contribution(&program, otk).filter(|c| c.sale == sale).map(|_| (*ki, *otk))
+                        })
+                        .collect::<Vec<_>>()
+                })?;
+                found.extend(spent.into_iter().map(|(key_image, one_time_key)| Spend {
+                    txid: txid.clone(),
+                    height: e.height,
+                    key_image,
+                    one_time_key,
+                }));
+            }
+        }
+        Ok(found)
     }
 
     /// Where `sale` stands, and `account`'s part in it (the configured
