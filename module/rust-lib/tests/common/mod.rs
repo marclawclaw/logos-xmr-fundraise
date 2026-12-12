@@ -31,10 +31,10 @@ use fundraise_core::{
 use fundraise_program_types::{
     applies, record_account, state_account, Message, Root, State, TokenPrograms, Write, CLOCK_UNITS_PER_SECOND,
 };
+use monero_lightclient::sim::{random_key_image, SimChain, SimTx, SimTxBuilder, SimWallet, SIM_BLOCK_TIME};
 use rand::{rngs::StdRng, SeedableRng};
 use serde_json::{json, Value};
 use xmr_fundraise_module::{Config, Evidence, Fundraise, Lez, Monero, ReceivedOutput, Result, Wallet};
-use zxmr_monero::sim::{random_key_image, SimChain, SimTx, SimTxBuilder, SimWallet, SIM_BLOCK_TIME};
 
 pub const XMR: Piconero = 1_000_000_000_000;
 pub const MS: u64 = CLOCK_UNITS_PER_SECOND;

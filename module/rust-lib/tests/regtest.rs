@@ -19,13 +19,13 @@ use std::rc::Rc;
 
 use common::*;
 use fundraise_core::{BondStatus, Instruction, Returned, Violation};
-use node::{Regtest, Wallet as RpcWallet};
-use serde_json::{json, Value};
-use xmr_fundraise_module::{Fundraise, Node, NodeMonero, ReceivedOutput, Result, Wallet};
-use zxmr_monero::{
+use monero_lightclient::{
     keys::{Address, Network},
     Hash,
 };
+use node::{Regtest, Wallet as RpcWallet};
+use serde_json::{json, Value};
+use xmr_fundraise_module::{Fundraise, Node, NodeMonero, ReceivedOutput, Result, Wallet};
 
 /// monerod over RPC, as `monero_node_module` reaches it.
 struct RpcNode(Rc<Regtest>);

@@ -16,8 +16,8 @@ crate-type = ["staticlib", "rlib"]
 # The sale and its program, pinned. The builder copies only this crate, so a
 # path dependency on ../../crates would not resolve in the Nix build. Bump the
 # rev after changing them.
-fundraise-core = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "517aa08083b20935489e5d21268b12d3ab4fa972" }
-fundraise_program_types = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "517aa08083b20935489e5d21268b12d3ab4fa972", features = ["devnet"] }
+fundraise-core = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "729714501f52d4476ac8784a84edfda84d766a08" }
+fundraise_program_types = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "729714501f52d4476ac8784a84edfda84d766a08", features = ["devnet"] }
 monero-oxide = { version = "0.1", features = ["std"] }
 monero-base58 = "0.1"
 borsh = "1.5"
@@ -33,5 +33,5 @@ default = ["logos_module"]
 logos_module = ["dep:logos-rust-sdk"]
 
 [dev-dependencies]
-# Synthetic Monero transactions and chains, at fundraise-core's zXMR rev.
-zxmr-monero = { git = "https://github.com/marclawclaw/zxmr", rev = "a96c8f2bcd1bf5acea0d29bc55890acb7064f479", features = ["sim"] }
+# Synthetic Monero transactions and chains, at fundraise-core's tag.
+monero-lightclient = { git = "https://github.com/marclawclaw/logos-monero-attestation", tag = "v0.1.0", features = ["sim"] }

@@ -7,7 +7,7 @@
 //! * bytes (`[u8; N]`, `Vec<u8>`: hashes, accounts, keys, blobs) are a hex
 //!   string, map keys included, so that a map keyed by account is keyed by
 //!   its hex;
-//! * a Monero address (`zxmr_monero::keys::Address`) is its base58 string on
+//! * a Monero address (`monero_lightclient::keys::Address`) is its base58 string on
 //!   the network given, as a wallet pays to it.
 //!
 //! Enums are externally tagged, as serde's JSON has them (`"Active"`,

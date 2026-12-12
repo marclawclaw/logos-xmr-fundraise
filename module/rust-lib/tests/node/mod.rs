@@ -16,14 +16,14 @@ use std::{
     time::{Duration, Instant},
 };
 
-use monero_oxide::block::Block;
-use serde_json::{json, Value};
-use zxmr_monero::{
+use monero_lightclient::{
     chain::{CheckpointEntry, HeaderChain},
     merkle,
     sim::UncheckedPow,
     Hash,
 };
+use monero_oxide::block::Block;
+use serde_json::{json, Value};
 
 pub struct Regtest {
     dir: PathBuf,
@@ -168,7 +168,7 @@ impl Regtest {
     /// A light client checkpointed on the last 735 blocks.
     pub fn light_client(&self) -> HeaderChain {
         let top = self.height() - 1;
-        let start = top + 1 - zxmr_monero::difficulty::DIFFICULTY_BLOCKS_COUNT as u64;
+        let start = top + 1 - monero_lightclient::difficulty::DIFFICULTY_BLOCKS_COUNT as u64;
         let r = self.rpc("get_block_headers_range", json!({"start_height": start, "end_height": top}));
         let checkpoint: Vec<CheckpointEntry> = r["headers"]
             .as_array()
