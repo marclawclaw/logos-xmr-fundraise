@@ -3,6 +3,7 @@
 # (methods/guest) is a third, built for risc0.
 [workspace]
 members = ["fundraise_program_types"]
+exclude = ["methods", "vendor"]
 resolver = "2"
 
 [profile.release]

@@ -1,0 +1,26 @@
+# The guest's ELFs, built locally with risc0-build (no Docker):
+# `cargo build --release` here. A workspace of its own: the program
+# workspace's CI builds without the risc0 toolchain. `cycles` runs them in
+# the executor.
+[package]
+name = "fundraise-methods"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[build-dependencies]
+risc0-build = "3.0.7"
+
+[dependencies]
+risc0-zkvm = { version = "3.1.0", default-features = false, features = ["std"] }
+
+[package.metadata.risc0]
+methods = ["guest"]
+
+[workspace]
+members = [".", "cycles"]
+exclude = ["guest"]
+resolver = "2"
+
+[profile.release]
+overflow-checks = true
