@@ -8,21 +8,21 @@ license = "MIT OR Apache-2.0"
 [features]
 default = ["std"]
 # The recording dry run (`dry_run`), which catches the run's panics.
-std = ["fundraise-core/std", "zxmr-monero/std", "zxmr_attestation_types/std", "borsh/std", "sha2/std"]
+std = ["fundraise-core/std", "monero-lightclient/std", "monero-attestation-types/std", "borsh/std", "sha2/std"]
 # Accept attestations that do not check proofs of work (fundraise-core's
 # `devnet`): a devnet guest has it, so a client's dry runs need it too.
 devnet = ["fundraise-core/devnet"]
 
 [dependencies]
 fundraise-core = { path = "../../crates/fundraise-core", default-features = false }
-# The Monero light client and the attestation program's types, from zXMR
-# until they move to marclawclaw/logos-monero-attestation.
-zxmr-monero = { git = "https://github.com/marclawclaw/zxmr", rev = "a96c8f2bcd1bf5acea0d29bc55890acb7064f479", default-features = false }
-zxmr_attestation_types = { git = "https://github.com/marclawclaw/zxmr", rev = "a96c8f2bcd1bf5acea0d29bc55890acb7064f479", default-features = false }
+# The Monero light client and the attestation program's types, from
+# marclawclaw/logos-monero-attestation.
+monero-lightclient = { git = "https://github.com/marclawclaw/logos-monero-attestation", tag = "v0.1.0", default-features = false }
+monero-attestation-types = { git = "https://github.com/marclawclaw/logos-monero-attestation", tag = "v0.1.0", default-features = false }
 borsh = { version = "1.5", default-features = false, features = ["derive"] }
 sha2 = { version = "0.10", default-features = false }
 
 [dev-dependencies]
 fundraise-core = { path = "../../crates/fundraise-core", features = ["devnet"] }
-zxmr-monero = { git = "https://github.com/marclawclaw/zxmr", rev = "a96c8f2bcd1bf5acea0d29bc55890acb7064f479", features = ["sim"] }
+monero-lightclient = { git = "https://github.com/marclawclaw/logos-monero-attestation", tag = "v0.1.0", features = ["sim"] }
 rand = "0.8"

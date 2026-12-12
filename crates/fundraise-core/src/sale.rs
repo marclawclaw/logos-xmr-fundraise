@@ -4,8 +4,7 @@ use alloc::{vec, vec::Vec};
 use core::cell::Cell;
 
 use borsh::{BorshDeserialize, BorshSerialize};
-use serde::{Deserialize, Serialize};
-use zxmr_monero::{
+use monero_lightclient::{
     attestation::PowMode,
     block::InclusionProof,
     chain::{ChainView, Inclusion},
@@ -16,6 +15,7 @@ use zxmr_monero::{
     wide::mul_div,
     Hash,
 };
+use serde::{Deserialize, Serialize};
 
 use crate::{
     contribution_message, sale_domain, AccountId, Amount, AttestationChoice, BondStatus, ChainSource, Clock, Context,
@@ -50,7 +50,7 @@ pub struct Globals {
     pub second: Time,
 }
 
-/// Every sale, as records that can be loaded in part ([`zxmr_monero::store`]).
+/// Every sale, as records that can be loaded in part ([`monero_lightclient::store`]).
 ///
 /// Each operation takes a [`Context`], checks everything before changing
 /// anything (a refused operation leaves the state as it was), and returns the

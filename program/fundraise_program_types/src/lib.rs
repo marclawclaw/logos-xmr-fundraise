@@ -1,7 +1,7 @@
 //! The XMR fundraise LEZ program's messages, state and token calls, shared by
 //! the guest (`methods/guest/src/bin/fundraise.rs`), host tools and clients.
 //! Monero chain state comes from each sale's attestation, a program of its
-//! own (zXMR's `zxmr_attestation_types`, moving to
+//! own (`monero_attestation_types`, from
 //! marclawclaw/logos-monero-attestation).
 //!
 //! The layout is zXMR's bridge program's, applied to `fundraise-core`:
@@ -48,18 +48,18 @@ use alloc::vec::Vec;
 
 use borsh::{BorshDeserialize, BorshSerialize};
 use fundraise_core::{Context, Error, Instruction, Outcome, Program, ProgramHead, Returned};
-use zxmr_monero::{
+use monero_lightclient::{
     attestation::Attestation,
     store::{Misses, Partial, StoreError, StoredChange, StoredKey},
 };
 
 pub use fundraise_core;
-pub use tokens::TokenPrograms;
-pub use zxmr_attestation_types as attestation;
-pub use zxmr_attestation_types::{
+pub use monero_attestation_types as attestation;
+pub use monero_attestation_types::{
     is_chain_key, pda, record_account, record_seed, state_account, state_seed, AccountId, Apply, AttestationClaims,
     AttestationMessage, Claim, Write, CLOCK_UNITS_PER_SECOND, MAX_CLOCK_SKEW, STATE_SEED,
 };
+pub use tokens::TokenPrograms;
 
 /// The messages the program accepts, borsh-encoded: the tag byte is the
 /// variant index.
@@ -194,7 +194,7 @@ impl Partial for State {
 pub fn applies(claims: &[Claim], state: &State) -> Result<Vec<Apply>, StoredKey> {
     let mut changes = Vec::new();
     state.changes(&mut changes);
-    zxmr_attestation_types::applies(claims, changes)
+    monero_attestation_types::applies(claims, changes)
 }
 
 /// A client's dry run: what `f` returned, and what a message running it must
@@ -226,9 +226,9 @@ pub fn dry_run<T, E>(
     attestation: Option<&attestation::AttestationHead>,
     fetch: impl FnMut(&[u8]) -> Result<Option<Vec<u8>>, E>,
     f: impl FnMut(&mut State) -> T,
-) -> Result<DryRun<T>, zxmr_monero::store::RunError<E>> {
+) -> Result<DryRun<T>, monero_lightclient::store::RunError<E>> {
     let fresh = || State::partial(root.head.clone(), attestation.map(|h| Attestation::partial(h.clone())));
-    let (out, state, used) = zxmr_monero::store::run_loading(fresh, fetch, f)?;
+    let (out, state, used) = monero_lightclient::store::run_loading(fresh, fetch, f)?;
     let consulted = state.program.consulted();
     let (chain, records): (Vec<_>, Vec<_>) = used.into_iter().partition(|(k, _)| is_chain_key(k));
     let to_claims = |v: Vec<StoredChange>| v.into_iter().map(|(key, value)| Claim { key, value }).collect();

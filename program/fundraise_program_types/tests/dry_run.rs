@@ -8,13 +8,13 @@ use fundraise_core::{contribution_message, AttestationChoice, Effect, Instructio
 use fundraise_program_types::{
     applies, dry_run, is_chain_key, AccountId, Claim, Root, State, TokenPrograms, Write, CLOCK_UNITS_PER_SECOND,
 };
-use rand::{rngs::StdRng, SeedableRng};
-use zxmr_monero::{
+use monero_lightclient::{
     attestation::{Attestation, PowMode},
     chain::ChainView,
     sim::{random_key_image, SimChain, SimTx, SimTxBuilder, SimWallet, SIM_BLOCK_TIME},
     store::Partial,
 };
+use rand::{rngs::StdRng, SeedableRng};
 
 const XMR: Piconero = 1_000_000_000_000;
 const MS: u64 = CLOCK_UNITS_PER_SECOND;

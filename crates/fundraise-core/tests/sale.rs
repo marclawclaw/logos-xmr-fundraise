@@ -6,7 +6,7 @@ use common::*;
 use fundraise_core::{
     contribution_message, BondStatus, Effect, Error, Instruction, Returned, Violation, EVIDENCE_MARGIN_BLOCKS,
 };
-use zxmr_monero::{attestation::StallHistory, sim::SIM_BLOCK_TIME};
+use monero_lightclient::{attestation::StallHistory, sim::SIM_BLOCK_TIME};
 
 // ------------------------------------------------------------------ open
 
@@ -215,7 +215,7 @@ fn a_proof_names_its_account() {
 fn only_payments_to_the_sale_address_count() {
     let mut w = World::new();
     w.mine_to(w.sale().terms.start_height);
-    let elsewhere = zxmr_monero::sim::SimWallet::random(&mut w.rng).address();
+    let elsewhere = monero_lightclient::sim::SimWallet::random(&mut w.rng).address();
     let a = w.payment_to(elsewhere, XMR);
     w.mine_tx(&a);
     w.mine(10);
@@ -597,8 +597,8 @@ fn the_program_names_the_attestation_an_instruction_reads() {
 
 #[test]
 fn a_partial_program_runs_on_the_records_it_loads() {
+    use monero_lightclient::store::{run_loading, Partial};
     use std::collections::BTreeMap;
-    use zxmr_monero::store::{run_loading, Partial};
 
     let mut w = World::new();
     w.mine_to(w.sale().terms.start_height);
