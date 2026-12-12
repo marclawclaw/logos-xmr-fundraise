@@ -81,8 +81,9 @@ jobs:
 
   module:
     # xmr_fundraise_module's Rust core (module/rust-lib, its own crate),
-    # without the Logos glue: lints, and the tests of every call against the
-    # programs held in memory.
+    # without the Logos glue: lints, the tests of every call against the
+    # programs held in memory, then end to end on regtest monerod and
+    # monero-wallet-rpc.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -100,6 +101,8 @@ jobs:
       - run: cargo fmt --manifest-path module/rust-lib/Cargo.toml --check
       - run: cargo clippy --manifest-path module/rust-lib/Cargo.toml --no-default-features --all-targets --locked -- -D warnings
       - run: cargo test --manifest-path module/rust-lib/Cargo.toml --no-default-features --locked
+      - run: tools/install-monero.sh "$HOME/monero" && echo "$HOME/monero" >> "$GITHUB_PATH"
+      - run: cargo test --manifest-path module/rust-lib/Cargo.toml --no-default-features --locked --test regtest -- --ignored
 
   module-nix:
     # The module as Logos builds it: the glue compiled against the generated
