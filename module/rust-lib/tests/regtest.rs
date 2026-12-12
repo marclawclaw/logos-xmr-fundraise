@@ -137,8 +137,18 @@ fn a_sale_on_regtest() {
     let buyer = module(&node, &w, RpcWalletCalls(buyer_wallet.clone()), ALICE);
     let ixs = buyer.register(sale, &two, None, None).unwrap();
     assert_eq!(ixs.len(), 2, "one per output paying the sale");
-    let got: Vec<Returned> = buyer.submit_all(&ixs).unwrap();
-    assert_eq!(got, vec![Returned::Amount(XMR.into()), Returned::Amount((2 * XMR).into())]);
+    // The wallet shuffles a transaction's outputs, as Monero wallets do.
+    let mut got: Vec<u128> = buyer
+        .submit_all(&ixs)
+        .unwrap()
+        .into_iter()
+        .map(|r| match r {
+            Returned::Amount(a) => a,
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    got.sort();
+    assert_eq!(got, vec![XMR.into(), (2 * XMR).into()]);
     // The third, registered by someone holding no wallet, with the key given.
     let watcher = module(&node, &w, NoWallet, WATCHER);
     let ixs = watcher.register(sale, &one, Some(BOB), Some(&hex::encode(one_key))).unwrap();
