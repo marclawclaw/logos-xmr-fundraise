@@ -1,0 +1,25 @@
+[package]
+name = "fundraise-core"
+description = "A LEZ token sale that takes XMR: contributions proven with Monero payment proofs, a seller bond against recycling, pro-rata claims."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["std"]
+std = ["zxmr-monero/std", "borsh/std", "serde/std"]
+# Accept attestations that do not check proofs of work: for devnets only.
+devnet = []
+
+[dependencies]
+zxmr-monero.workspace = true
+borsh.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+fundraise-core = { path = ".", features = ["devnet"] }
+zxmr-monero = { workspace = true, features = ["std", "sim"] }
+rand.workspace = true
+serde_json.workspace = true
