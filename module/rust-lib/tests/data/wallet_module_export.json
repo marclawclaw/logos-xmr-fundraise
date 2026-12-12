@@ -1,0 +1,80 @@
+{
+ "_comment": "monero_wallet_core_module (marclawclaw fork) on regtest wallets made by monero-wallet-rpc 0.18.5.4: receivedOutputs() and exportSignedKeyImages(password, true), the same outputs picked from each, in order; and signMessage(password, message, address) by a wallet's primary address and a subaddress",
+ "receivedOutputs": [
+  {
+   "account": 0,
+   "amount": "35184338534400",
+   "blockHeight": 1,
+   "frozen": false,
+   "globalIndex": 0,
+   "index": 0,
+   "keyImage": "6e8a856c8960a6e9550bcc8193c732f3c122d8e184f0390d5b74ad94393d50fa",
+   "outputIndex": 0,
+   "pubKey": "a2e83173d1734aa3a4e590060f78fcbdb416af7b1c6d888ba4de6fc98752bcab",
+   "spent": true,
+   "subaddrIndex": 0,
+   "txid": "77f7eeb87844ab48d22f009be78f5334afe2c792acb6ac0ae9b37c504307430d",
+   "unlocked": true
+  },
+  {
+   "account": 0,
+   "amount": "35184271425600",
+   "blockHeight": 2,
+   "frozen": false,
+   "globalIndex": 1,
+   "index": 1,
+   "keyImage": "270ac27d0047b3905ac9127701f398fc0786d7266dc174b3835a1e110a4e11be",
+   "outputIndex": 0,
+   "pubKey": "524ddedf8d83b2bc3f99c46a720935120a69652032b2145446fe1c61959dc40d",
+   "spent": true,
+   "subaddrIndex": 0,
+   "txid": "b680122c3bf4c77559931202146e4b00ba23a4f47f49e3c95129304200199deb",
+   "unlocked": true
+  },
+  {
+   "account": 0,
+   "amount": "2000000000000",
+   "blockHeight": 81,
+   "frozen": false,
+   "globalIndex": 83,
+   "index": 83,
+   "keyImage": "341334ad5005e9f795b2c003d1048213e38b7cfed0e6d61598f10864bbeff5b9",
+   "outputIndex": 0,
+   "pubKey": "ce45c95f0eee95f8a6a0ff31d2d6b7f7b50f030c75dde25a7df5ba2112970f04",
+   "spent": false,
+   "subaddrIndex": 1,
+   "txid": "ec821eaaf84bb7315c8c4b5d88cfe70847c7d8e1a9e47e9a46340e9c0e9ea9dc",
+   "unlocked": true
+  }
+ ],
+ "exportSignedKeyImages": {
+  "offset": 0,
+  "signedKeyImages": [
+   {
+    "keyImage": "6e8a856c8960a6e9550bcc8193c732f3c122d8e184f0390d5b74ad94393d50fa",
+    "signature": "5227c10e5883786f0b0df93531af1052c445c80e013da46c915d737ef0778d0edaf0321847150e4db07adaa5e45229b81cff823b162c5c76f2d9e4157546890b"
+   },
+   {
+    "keyImage": "270ac27d0047b3905ac9127701f398fc0786d7266dc174b3835a1e110a4e11be",
+    "signature": "a731829b6f5132f2374586c3d54bfde21010a51cd813c0bb21f312747864f7066ecdd30697519d0858af3c8173e7a20d32720cbf2f824983b2f0ffaa49ccc906"
+   },
+   {
+    "keyImage": "341334ad5005e9f795b2c003d1048213e38b7cfed0e6d61598f10864bbeff5b9",
+    "signature": "a6d67080e0f8b67e473d8f77c9cfad65c8e5f64edce9eda53ac5b9fa38e5a409e934ef29942507fc92b2b28f820f65a08f49b076c1b274fac057cd9dde0b8a07"
+   }
+  ]
+ },
+ "signMessage": {
+  "message": "zXMR reserve of operator abababababababababababababababababababababababababababababababab in market cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "signatures": [
+   {
+    "address": "41jZTxZwkdXPMNcvBEMFTwBupMzLKzoMxBxsNzdKvu4wfDRffcAF6GU2vzWDqLa4gxgeMkdqkRNFj85fc3Ts6dJZPuoydKm",
+    "signature": "SigV2EQjT3p1iExAS4CCPoT54To9VcJzq86y1d6NtFWGiPWUoWsptqzxErMSNgjzPTvoFLFMQL6ixVK3ExFQ6qZH9JPWv"
+   },
+   {
+    "address": "8Bh2T3wQjo9NZKt2WsEQKMKgN1PJLcvPqb5a6UN7akpkXsxrF3Y34ed4ENvGDqquVxDsD9RrRRoKu1gziXCR5aHeHQFD4UT",
+    "signature": "SigV2djWGrVnNUDaMCS2f6UTxHHBqxiM3PZQviYESFm3eD7yPjd4pztaVC5kH7DAHysEdxVQEjBhgGSN2V9w9FYsoRuYB"
+   }
+  ]
+ }
+}

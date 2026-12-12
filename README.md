@@ -226,24 +226,35 @@ Done:
 * `program/fundraise_program_types`: the program's messages, record layout,
   token calls and the client's dry run, tested by running a sale from each
   message's claims alone.
+* README diagrams: the phases on both clocks, a buyer, the seller's duties,
+  the sale's states.
+* `module/`: `xmr_fundraise_module`, started (flake.nix, metadata.json,
+  rust-lib). `lib.rs` has the pure logic over `Monero`, `Wallet` and `Lez`
+  traits: reads (`root`, `sale`, `holding`, `contribution`, `status` with the
+  phase and share), `open_sale`, `register` (a proof for every output of a
+  txid that pays the sale address, tx key from the wallet or supplied),
+  `key_images` (the seller's pending `RegisterKeyImage`s), `report_spend`, and
+  `submit` (dry run, then declare root, caller, claimed records, the
+  attestation's root and records, token actors). `glue.rs` exposes them as
+  module calls returning `{ ok, result | error }`. Unit tests cover the config,
+  JSON in and out, and the wallet replies (`--no-default-features`).
 
 Next:
 
-1. `module/`: `xmr_fundraise_module`, following zXMR's `zxmr_module`
-   (flake.nix, metadata.json, rust-lib; `monero_node_module`, the
-   marclawclaw wallet fork, `lez_core`). Calls: `configure`, `status`
-   (sale, holding, share), `register` (payment proof from a txid, with the tx
-   key from `revealTxKey` or supplied), `register_key_images` (seller:
-   `receivedOutputs` and `exportSignedKeyImages`, one message per key image),
-   `report_spend`, `claim`, plus `open_sale`, `close`, `release_bond`. Submit
-   is zXMR's: `dry_run`, then declare root, caller, claimed records, the
-   attestation's root and records, and the token actors.
-2. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
-   `ProveChecks`), built locally (no Docker), with each message's cycles
-   measured against LEZ's 10M cap (`Register` should be about 3M: one payment
-   proof; `RegisterKeyImage` about 3M).
-3. CI: the module's unit tests and `nix build` of the module.
-4. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
+1. Module tests against an in-memory LEZ running both programs (a harness is
+   drafted on the `wip/module-tests` branch, not compiled yet): every call and
+   its refusals, the submit's declared actors checked as the guest checks them.
+2. The module's glue checked by a `nix build ./module` (not run yet: the glue
+   has only been written, not compiled against the generated clients), with
+   `--accept-flake-config` and `NIX_SSL_CERT_FILE`.
+3. CI: a `module` job (fmt, clippy, tests with `--no-default-features`, the
+   logos-rust-sdk clone at module/flake.lock's rev) and the nix build.
+4. A regtest test like zXMR's, if monerod can be installed (it isn't here).
+5. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
+   `ProveChecks`), built locally with risc0-build (no Docker), with each
+   message's cycles measured against LEZ's 10M cap (`Register` should be about
+   3M: one payment proof; `RegisterKeyImage` about 3M).
+6. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
    crates to logos-monero-attestation once they move.
 
 ## Build and test
