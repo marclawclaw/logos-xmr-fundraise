@@ -1,0 +1,15 @@
+[package]
+name = "fundraise-cycles"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Cycle counts of the program's messages in the RISC Zero executor: `cargo run --release -p fundraise-cycles` (needs the risc0 toolchain and r0vm)."
+
+[dependencies]
+fundraise-methods = { path = ".." }
+risc0-zkvm = "3.1.0"
+fundraise_program_types = { path = "../../fundraise_program_types", features = ["devnet"] }
+fundraise-core = { path = "../../../crates/fundraise-core", features = ["devnet"] }
+zxmr-monero = { git = "https://github.com/marclawclaw/zxmr", rev = "a96c8f2bcd1bf5acea0d29bc55890acb7064f479", features = ["sim"] }
+borsh = { version = "1.5", features = ["derive"] }
+rand = "0.8"
