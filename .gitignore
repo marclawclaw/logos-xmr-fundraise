@@ -1,0 +1,7 @@
+/target
+/module/result
+/module/result-*
+/module/logos-rust-sdk-src
+/module/rust-lib/target
+/module/rust-lib/generated
+/program/target

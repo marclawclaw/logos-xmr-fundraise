@@ -1,0 +1,161 @@
+# logos-xmr-fundraise: a LEZ token sale that takes XMR
+
+A token sale on LEZ that takes XMR directly, the way Ethereum's 2014 sale took
+bitcoin. Buyers pay XMR to the seller's Monero address from any wallet, register
+the payment on LEZ with a payment proof, and later claim their share of a token
+pool. The seller ends up with real XMR at its own address: no bridge and no
+vault are involved.
+
+The design comes from zXMR's
+[docs/xmr-sale.md](https://github.com/marclawclaw/zxmr/blob/master/docs/xmr-sale.md),
+the "direct, with a seller bond" variant. Monero is read through the
+[Monero attestation](https://github.com/marclawclaw/logos-monero-attestation),
+a Monero light client on LEZ, which this app is listed as a consumer of.
+
+Status: started. See [Status](#status).
+
+## Terms
+
+A sale's terms are fixed when it opens. The program has no admin, and no term
+can change afterwards.
+
+| Term | Meaning |
+|---|---|
+| Sale address | The seller's Monero address. Contributions are payments to it. |
+| Window | Monero heights `A` to `B`, inclusive. Heights rather than timestamps, because miners can skew timestamps by about 2 hours. |
+| Pool | The `P` tokens on sale, locked in the program when the sale opens, before `A`. Often 50% of the supply; the rest goes to a treasury, which isn't the program's concern. |
+| Confirmations | How deep a payment's block must be before it can be registered. |
+| Minimum contribution | The smallest payment that can be registered. |
+| Registration deadline | A LEZ time `R`, set long enough after `B` for its headers to become final. Pushed back while the attestation stalls. |
+| Bond | An amount of a stable LEZ asset the seller locks when the sale opens, and the reporter's share of it if it's burned. |
+| Key image period | How long the seller has, after a contribution is registered, to register the key image of the output it paid. |
+| Report period | How long after the last key image deadline watchers have to report an early spend, before the bond can go back. |
+| Attestation | The attestation program the sale reads Monero from, named by its account and the hash of its config. |
+
+There is no cap and no refund. Every piconero paid to the sale address in a
+block within the window, and registered in time, counts. Everything else stays
+with the seller and earns nothing: payments before `A` or after `B`, and
+payments nobody registers.
+
+## Flow
+
+1. **Open.** The seller opens the sale with its terms, before the attestation
+   reaches height `A`. The same message locks the pool and the bond.
+2. **Contribute.** A buyer pays the sale address from any Monero wallet, in a
+   block between heights `A` and `B`. The wallet keeps the transaction key
+   (`get_tx_key`).
+3. **Register.** Once the payment has its confirmations on the attestation,
+   anyone sends `Register` with the payment proof, built from the transaction
+   key, whose message names the sale and the LEZ account to credit. The
+   program checks that:
+   * the transaction is in a main-chain block between heights `A` and `B`, with
+     the confirmations required;
+   * the output pays the sale address the amount, at least the minimum;
+   * the output hasn't been registered before, in this sale or any other on
+     the same attestation (the record is keyed by the output's one-time key).
+
+   It then credits the amount to the account. Only the payer can make the
+   proof, and since the proof names the account, seeing it doesn't let anyone
+   register the payment for another account. Registration closes at `R`.
+4. **Register key images.** For every registered output, the seller registers
+   its key image before the key image deadline. Only the seller can, since it
+   holds the spend key; anyone may send the proof.
+5. **Claim.** Once `R` has passed, the total `T` is fixed. Each account claims
+   `P × amount / T`, rounded down. Any rounding remainder stays in the
+   program.
+6. **Bond back.** After the last key image deadline and the report period, if
+   every key image was registered and no early spend was proven, the bond goes
+   back to the seller.
+
+## Recycling, and the bond
+
+A payment to the sale address returns to the seller, so the seller can buy
+from itself and dilute everyone else's share. Without a further rule that
+needs almost no XMR: Monero lets an output be spent again 10 blocks after it's
+received, so the seller could pay itself, wait 20 minutes and pay itself again,
+about 500 times in a 7-day window.
+
+Monero's `unlock_time` is not relied on: few wallets set it, it would lock the
+buyer's change too, and the FCMP++ upgrade is set to remove it. Instead:
+
+* **Registered outputs may not be spent before `B`.** The seller registers the
+  key image of each registered output before its deadline (the key image
+  period after the registration). Anyone who sees one of those key images used
+  in a block at or below `B` reports it with the attestation (`ReportSpend`).
+  Detection works backwards: once a key image is registered, a spend from any
+  earlier block can be proven.
+* **A violation burns the bond.** A proven spend before `B`, or a missed key
+  image deadline (`MissedKeyImage`), burns the seller's bond, apart from a
+  reward to whoever reported it. The sale goes on, and buyers still claim.
+  The seller can't escape the rule by withholding a key image: a missing key
+  image burns the bond as surely as a spend.
+
+With the rule, faking `X` XMR of contributions takes `X` XMR held for the
+whole window. The seller gets it back afterwards, so this only raises the cost
+of faking from nothing to the capital it locks up. The bond is what makes
+cheating a loss:
+
+* **Why a bond, and its size.** Burning the seller's token allocation doesn't
+  deter: a token holder owns a share of the supply, and a seller that fakes
+  its way to most of the sale holds most of what's left after its treasury is
+  burned, plus the buyers' XMR. What a cheat can gain is at most the pool's
+  share of the token's value. So the bond, in a stable LEZ asset, should be
+  worth at least the pool at the sale price: for example USDL worth 1,000 XMR
+  for a 1,000 XMR raise. With no cap, the raise isn't known in advance, so the
+  program doesn't size the bond: it's a term buyers check against what they
+  expect the sale to raise.
+* **Why burn rather than pay buyers.** Paying the bond to buyers pro rata would
+  return `X / (X + Y)` of it to a seller that faked `X` against `Y` of real
+  contributions: the more it cheats, the more of its own bond it gets back.
+  Burning costs it the whole bond, whatever it faked.
+
+The seller's wallet must therefore not spend any output received in the
+window until `B` has passed: monero-wallet-rpc's `freeze` does that.
+
+## What is trusted
+
+* **The attestation is honest and live.** As for zXMR: one honest watcher per
+  challenge window and relayers pushing the window's headers. If headers stall,
+  payments made in time can't be registered, so `R` is pushed back while the
+  attestation lags, as zXMR's deadlines are.
+* **Someone watches for early spends.** The reporter's reward pays for it.
+* **The program is what it claims to be.** LEZ v0.4.1 can't check another
+  program's image id, so the sale records the attestation's image id as the
+  seller declared it, and buyers check the deployment off-chain.
+
+## Privacy
+
+`Register` makes public the transaction, the sale address, the amount and the
+LEZ account it's credited to. It doesn't reveal the transaction key or anything
+else about the buyer's wallet. A buyer who wants to keep the LEZ side apart can
+register for a fresh account.
+
+## Layout
+
+| Path | What |
+|---|---|
+| [`crates/fundraise-core`](crates/fundraise-core) | The sale as a pure state machine, reached through an `Instruction` enum, with its tests. |
+| `module/` | `xmr_fundraise_module`, the Logos core module: builds the evidence and submits instructions. |
+| `program/` | The LEZ program. |
+
+The Monero light client and evidence checks (`zxmr-monero`) and the
+attestation program's types come from zXMR, pinned by git revision, until they
+move to [logos-monero-attestation](https://github.com/marclawclaw/logos-monero-attestation).
+
+## Status
+
+Started: the repository skeleton.
+
+## Build and test
+
+```sh
+cargo test --workspace
+```
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT), at your option. Unless you explicitly state
+otherwise, any contribution intentionally submitted for inclusion in this work,
+as defined in the Apache-2.0 license, shall be dual licensed as above, without
+any additional terms or conditions.
