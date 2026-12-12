@@ -39,6 +39,25 @@ payments nobody registers.
 
 ## Flow
 
+The sale runs on two clocks: its window is in Monero heights, its deadlines
+in LEZ time.
+
+```mermaid
+flowchart LR
+    subgraph MON["Monero heights"]
+        direction LR
+        H0["Below A: payments don't count"] --> HW["A to B: payments count"]
+        HW --> HC["Above B: registered outputs may be spent"]
+    end
+    subgraph LEZ["LEZ time"]
+        direction LR
+        T0["Open: pool and bond locked, before A"] --> T1["Registrations and key images, until R"]
+        T1 --> T2["After R: total fixed, claims"]
+        T2 --> T3["Report period after the last key image deadline: bond back"]
+    end
+    HW -. "registered once confirmed" .-> T1
+```
+
 1. **Open.** The seller opens the sale with its terms, before the attestation
    reaches height `A`. The same message locks the pool and the bond.
 2. **Contribute.** A buyer pays the sale address from any Monero wallet, in a
@@ -67,6 +86,45 @@ payments nobody registers.
    every key image was registered and no early spend was proven, the bond goes
    back to the seller.
 
+A buyer's part:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Buyer's Monero wallet
+    participant M as Monero
+    participant A as Attestation program
+    participant S as Sale program
+    W->>M: Pay the sale address, in a block from A to B
+    Note over W: Keeps the transaction key
+    M-->>A: Relayers submit the headers
+    W->>W: Build the payment proof from the transaction key, naming the sale and a LEZ account
+    W->>S: Register: transaction, inclusion proof, payment proof
+    S->>A: Expect: the headers the check read
+    Note over S: Checks the block is in A to B with enough confirmations, the output pays the sale address and was never registered, then credits the account
+    Note over S: R passes, the total is fixed
+    W->>S: Claim, signed by the LEZ account
+    S-->>W: pool x amount / total tokens
+```
+
+A sale's states: registration and the bond run side by side.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Sale: OpenSale, before height A
+    state Sale {
+        [*] --> Registering
+        Registering --> Closed: R passed, fixed by Close, Claim or ReleaseBond
+        Closed --> [*]: every account claimed
+        --
+        [*] --> Locked
+        Locked --> Burned: early spend or missed key image reported
+        Locked --> Released: report period over, every key image in
+        Burned --> [*]
+        Released --> [*]
+    }
+```
+
 ## Recycling, and the bond
 
 A payment to the sale address returns to the seller, so the seller can buy
@@ -89,6 +147,20 @@ buyer's change too, and the FCMP++ upgrade is set to remove it. Instead:
   reward to whoever reported it. The sale goes on, and buyers still claim.
   The seller can't escape the rule by withholding a key image: a missing key
   image burns the bond as surely as a spend.
+
+The seller's duties for each registered output:
+
+```mermaid
+flowchart TD
+    REG["A contribution is registered"] --> KI{"Seller registers the output's key image before its deadline?"}
+    KI -- no --> MISS["Anyone sends MissedKeyImage"]
+    KI -- yes --> SP{"Output spent in a block at or below B?"}
+    SP -- yes --> REP["Anyone sends ReportSpend with the spending transaction"]
+    SP -- "no, or only after B" --> OK["Report period passes: ReleaseBond returns the bond"]
+    MISS --> BURN["Bond burned, less the reporter's reward"]
+    REP --> BURN
+    BURN --> GO["The sale goes on: buyers still claim"]
+```
 
 With the rule, faking `X` XMR of contributions takes `X` XMR held for the
 whole window. The seller gets it back afterwards, so this only raises the cost
