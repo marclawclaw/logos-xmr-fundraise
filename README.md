@@ -236,25 +236,23 @@ Done:
   `key_images` (the seller's pending `RegisterKeyImage`s), `report_spend`, and
   `submit` (dry run, then declare root, caller, claimed records, the
   attestation's root and records, token actors). `glue.rs` exposes them as
-  module calls returning `{ ok, result | error }`. Unit tests cover the config,
-  JSON in and out, and the wallet replies (`--no-default-features`).
+  module calls returning `{ ok, result | error }`.
+* Module tests (`module/rust-lib/tests`): an in-memory LEZ runs each message
+  as the guest would (the caller signs; claimed records, the attestation's
+  root and records as stored and declared; every token actor declared; only
+  claimed records change) over a synthetic Monero chain, with buyer and
+  seller wallets. Every call and its refusals are tested, and that each
+  account a message declares is needed.
 
 Next:
 
-1. Module tests against an in-memory LEZ running both programs (a harness is
-   drafted on the `wip/module-tests` branch, not compiled yet): every call and
-   its refusals, the submit's declared actors checked as the guest checks them.
-2. The module's glue checked by a `nix build ./module` (not run yet: the glue
-   has only been written, not compiled against the generated clients), with
-   `--accept-flake-config` and `NIX_SSL_CERT_FILE`.
-3. CI: a `module` job (fmt, clippy, tests with `--no-default-features`, the
-   logos-rust-sdk clone at module/flake.lock's rev) and the nix build.
-4. A regtest test like zXMR's, if monerod can be installed (it isn't here).
-5. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
+1. The module's `nix build ./module` in CI (`module-nix`).
+2. A regtest test like zXMR's, if monerod can be installed (it isn't here).
+3. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
    `ProveChecks`), built locally with risc0-build (no Docker), with each
    message's cycles measured against LEZ's 10M cap (`Register` should be about
    3M: one payment proof; `RegisterKeyImage` about 3M).
-6. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
+4. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
    crates to logos-monero-attestation once they move.
 
 ## Build and test

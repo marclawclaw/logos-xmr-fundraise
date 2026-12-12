@@ -78,3 +78,35 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.88
       - uses: Swatinem/rust-cache@v2
       - run: cargo check -p fundraise-core --locked
+
+  module:
+    # xmr_fundraise_module's Rust core (module/rust-lib, its own crate),
+    # without the Logos glue: lints, and the tests of every call against the
+    # programs held in memory.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: module/rust-lib
+      - name: The Logos SDK source the crate's manifest names (module/flake.lock's)
+        run: |
+          rev=$(python3 -c 'import json; print(json.load(open("module/flake.lock"))["nodes"]["logos-rust-sdk"]["locked"]["rev"])')
+          git clone -q https://github.com/logos-co/logos-rust-sdk module/logos-rust-sdk-src
+          git -C module/logos-rust-sdk-src checkout -q "$rev"
+      - run: cargo fmt --manifest-path module/rust-lib/Cargo.toml --check
+      - run: cargo clippy --manifest-path module/rust-lib/Cargo.toml --no-default-features --all-targets --locked -- -D warnings
+      - run: cargo test --manifest-path module/rust-lib/Cargo.toml --no-default-features --locked
+
+  module-nix:
+    # The module as Logos builds it: the glue compiled against the generated
+    # clients of monero_node_module, monero_wallet_core_module and lez_core.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix build ./module --accept-flake-config -L
