@@ -246,15 +246,33 @@ Done:
 * CI: the module's lints and tests (`module`) and its `nix build`
   (`module-nix`), which compiles the glue against the generated clients.
 
+* Module calls `sales` (pages through sales) and `scan_spends` (a watcher's
+  scan of up to 1000 Monero blocks in a sale's window for spends of its
+  registered key images), tested in memory.
+* A regtest test of the module (`module/rust-lib/tests/regtest.rs`, ignored by
+  default): register from the wallet's tx key and from a given key, the
+  seller's key images, an early spend found by `scan_spends` and reported.
+  It passes locally (68 s, monero v0.18.5.5).
+
 Next:
 
-1. A regtest test like zXMR's, if monerod can be installed (it isn't here).
-2. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
-   `ProveChecks`), built locally with risc0-build (no Docker), with each
-   message's cycles measured against LEZ's 10M cap (`Register` should be about
-   3M: one payment proof; `RegisterKeyImage` about 3M).
+1. CI: the regtest step of the `module` job failed in run 48945353598
+   though the test passes locally; read its log and fix.
+2. The guest, on branch `wip/guest` (not built yet): `program/methods`, a
+   risc0-build workspace of its own with the program guest
+   (`guest/src/bin/fundraise.rs`, zXMR's `zxmr.rs` without `ProveChecks`) and
+   a cycle guest and host (`cargo run --release -p fundraise-cycles` in
+   `program/methods`) that time the program's work on every instruction.
+   Build it, measure, put the numbers here, merge.
 3. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
    crates to logos-monero-attestation once they move.
+
+No contribution index on chain: a per-account or per-sale list would cost
+every `Register` another claimed record (more cycles and bytes) and grow
+without bound. A buyer knows its own payments (txids, so `contribution`
+finds them by one-time key); the seller's wallet knows every output the sale
+address received; `sales` and `scan_spends` cover listing sales and
+watching.
 
 ## Build and test
 
