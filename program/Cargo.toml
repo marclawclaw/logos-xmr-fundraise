@@ -1,0 +1,9 @@
+# The sale's LEZ program, against LEZ v0.4.1. A workspace of its own,
+# separate from the library's at the repository root, as zXMR's is; the guest
+# (methods/guest) is a third, built for risc0.
+[workspace]
+members = ["fundraise_program_types"]
+resolver = "2"
+
+[profile.release]
+overflow-checks = true
