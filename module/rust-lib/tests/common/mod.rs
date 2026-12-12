@@ -386,6 +386,11 @@ impl Monero for SimMonero {
         let (tx, height) = sim.txs.get(&hash).ok_or_else(|| format!("transaction {txid} not found"))?;
         Ok(Evidence { tx: tx.evidence.clone(), inclusion: sim.chain.prove(&hash), height: *height })
     }
+
+    fn block_txids(&self, height: u64) -> Result<Vec<String>> {
+        let sim = self.0.borrow();
+        Ok(sim.txs.iter().filter(|(_, (_, h))| *h == height).map(|(hash, _)| hex::encode(hash)).collect())
+    }
 }
 
 /// A buyer's wallet: it knows the keys of the payments it made.

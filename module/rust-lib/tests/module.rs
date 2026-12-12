@@ -570,6 +570,80 @@ fn the_pool_goes_back_only_if_nobody_contributed() {
     refused(&w, s.submit(&Instruction::ReclaimPool { sale }), Error::PoolSold);
 }
 
+// -------------------------------------------------------- sales, scan
+
+#[test]
+fn sales_pages_through_every_sale() {
+    let w = Sim::new();
+    let b = buyer(&w, ALICE);
+    assert_eq!(b.sales(1, 10).unwrap(), (vec![], 1));
+    let ids: Vec<SaleId> = (0..3).map(|_| open(&w)).collect();
+    assert_eq!(ids, vec![1, 2, 3]);
+    let (all, next) = b.sales(0, 10).unwrap();
+    assert_eq!((all.iter().map(|s| s.id).collect::<Vec<_>>(), next), (vec![1, 2, 3], 4));
+    let (page, _) = b.sales(2, 1).unwrap();
+    assert_eq!(page.iter().map(|s| s.id).collect::<Vec<_>>(), vec![2]);
+    assert_eq!(b.sales(4, 10).unwrap(), (vec![], 4));
+    assert_eq!(b.sales(1, u64::MAX).unwrap().0.len(), 3, "capped, not overflowing");
+}
+
+#[test]
+fn a_watcher_finds_registered_spends_in_the_window() {
+    let w = Sim::new();
+    let mut terms = w.borrow().terms();
+    terms.end_height += 20;
+    terms.registration_deadline += 20 * SIM_BLOCK_TIME * MS;
+    let sale = open_with(&w, terms);
+    let a = paid(&w, sale, XMR);
+    let b = paid(&w, sale, XMR);
+    register(&w, sale, &a, ALICE);
+    register(&w, sale, &b, BOB);
+    // b's key image is not registered: its spend is not found (its deadline
+    // catches it instead).
+    let s = seller_with(&w, BTreeSet::from([b.one_time_keys[0]]), BTreeSet::new());
+    s.submit_all(&s.key_images(sale).unwrap().instructions).unwrap();
+    let start = w.borrow().tip_height() + 1;
+    let spend_a = w.borrow_mut().respend(&a);
+    let spend_b = w.borrow_mut().respend(&b);
+    let noise = w.borrow_mut().pay(XMR);
+    let _ = (spend_b, noise);
+    w.borrow_mut().mine(3);
+
+    let watcher = buyer(&w, WATCHER);
+    let tip = w.borrow().tip_height();
+    let found = watcher.scan_spends(sale, start, tip).unwrap();
+    assert_eq!(found.len(), 1);
+    let ki = w.borrow_mut().seller.key_image_proof(&a, 0, &mut StdRng::seed_from_u64(0)).0;
+    assert_eq!(found[0].txid, txid(&spend_a));
+    assert_eq!((found[0].height, found[0].key_image, found[0].one_time_key), (start, ki, a.one_time_keys[0]));
+    // Blocks before the spend find nothing; another sale finds nothing.
+    assert!(watcher.scan_spends(sale, start - 10, start - 1).unwrap().is_empty());
+    let other = open(&w);
+    assert!(watcher.scan_spends(other, start, tip).unwrap().is_empty());
+    // What it found is reported.
+    let ix = watcher.report_spend(sale, &found[0].txid).unwrap();
+    watcher.submit(&ix).unwrap();
+    assert!(matches!(watcher.sale(sale).unwrap().bond, BondStatus::Burned { .. }));
+
+    fails_with(watcher.scan_spends(sale, start, start + 1_000), "at most 1000 blocks");
+    fails_with(watcher.scan_spends(99, 0, 1), "unknown sale");
+}
+
+#[test]
+fn a_scan_stops_at_the_windows_end() {
+    let w = Sim::new();
+    let sale = open(&w);
+    let a = paid(&w, sale, XMR);
+    register(&w, sale, &a, ALICE);
+    let s = seller(&w);
+    s.submit_all(&s.key_images(sale).unwrap().instructions).unwrap();
+    let end = s.sale(sale).unwrap().terms.end_height;
+    w.borrow_mut().mine_to(end + 1);
+    w.borrow_mut().respend(&a);
+    let tip = w.borrow().tip_height();
+    assert!(buyer(&w, WATCHER).scan_spends(sale, end - 5, tip).unwrap().is_empty());
+}
+
 // ----------------------------------------------------------------- submit
 
 /// LEZ, minus one declared actor.

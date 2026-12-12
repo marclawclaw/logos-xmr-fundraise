@@ -43,6 +43,15 @@ pub trait XmrFundraiseModule: Send + 'static {
     /// the configured account): the sale, its phase, its attestation's tip,
     /// the account's holding and share of the pool.
     fn sale(&mut self, sale: u64, account: String) -> String;
+    /// Up to `limit` sales (at most 100) from number `from` (sales are
+    /// numbered from 1): `{ sales, next }`, `next` the number the next sale
+    /// will get.
+    fn sales(&mut self, from: u64, limit: u64) -> String;
+    /// A watcher's scan of Monero blocks `from` to `to` (at most 1000, only
+    /// those in the sale's window) for transactions spending an output whose
+    /// key image the sale registered: `[{ txid, height, key_image,
+    /// one_time_key }]`, each for `report_spend` once confirmed.
+    fn scan_spends(&mut self, sale: u64, from: u64, to: u64) -> String;
     /// The contribution of the output with one-time key `one_time_key` (hex)
     /// to `sale`, or null.
     fn contribution(&mut self, sale: u64, one_time_key: String) -> String;
@@ -318,6 +327,14 @@ impl XmrFundraiseModule for XmrFundraiseModuleImpl {
 
     fn sale(&mut self, sale: u64, account: String) -> String {
         self.reply(account_arg(&account).and_then(|a| self.client("").status(sale, a)))
+    }
+
+    fn sales(&mut self, from: u64, limit: u64) -> String {
+        self.reply(self.client("").sales(from, limit).map(|(sales, next)| crate::SalesView { sales, next }))
+    }
+
+    fn scan_spends(&mut self, sale: u64, from: u64, to: u64) -> String {
+        self.reply(self.client("").scan_spends(sale, from, to))
     }
 
     fn contribution(&mut self, sale: u64, one_time_key: String) -> String {
