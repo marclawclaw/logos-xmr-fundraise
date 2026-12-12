@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/fundraise-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/marclawclaw/logos-xmr-fundraise"
+
+[workspace.dependencies]
+# The Monero light client and evidence checks, from zXMR until they move to
+# marclawclaw/logos-monero-attestation. Bump the rev with module/rust-lib's.
+zxmr-monero = { git = "https://github.com/marclawclaw/zxmr", rev = "a96c8f2bcd1bf5acea0d29bc55890acb7064f479", default-features = false }
+borsh = { version = "1.5", default-features = false, features = ["derive"] }
+serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
+# Dev only.
+rand = "0.8"
+serde_json = "1"
+
+[profile.release]
+# Arithmetic on amounts must never wrap, even in release builds.
+overflow-checks = true

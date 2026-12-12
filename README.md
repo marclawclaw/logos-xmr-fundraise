@@ -144,12 +144,17 @@ move to [logos-monero-attestation](https://github.com/marclawclaw/logos-monero-a
 
 ## Status
 
-Started: the repository skeleton.
+* `fundraise-core`: the sale's logic and its tests (the attacks included:
+  double registration, payments outside the window, early spends, missed key
+  images, pro-rata rounding, a stalled attestation).
+* Next: the core module, then the LEZ program.
 
 ## Build and test
 
 ```sh
 cargo test --workspace
+# The logic as the program's guest builds it:
+cargo build -p fundraise-core --no-default-features --target riscv32imac-unknown-none-elf
 ```
 
 ## License
