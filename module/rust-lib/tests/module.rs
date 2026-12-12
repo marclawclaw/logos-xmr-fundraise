@@ -7,13 +7,13 @@ use std::{cell::Cell, collections::BTreeSet};
 
 use common::*;
 use fundraise_core::{BondStatus, Error, Instruction, Returned, SaleId, Violation};
-use rand::{rngs::StdRng, SeedableRng};
-use serde_json::Value;
-use xmr_fundraise_module::{from_json, view, Fundraise, Lez, Result};
-use zxmr_monero::{
+use monero_lightclient::{
     keys::Network,
     sim::{SimWallet, SIM_BLOCK_TIME},
 };
+use rand::{rngs::StdRng, SeedableRng};
+use serde_json::Value;
+use xmr_fundraise_module::{from_json, view, Fundraise, Lez, Result};
 
 /// `r` failed as the program refuses `e`, and nothing reached LEZ.
 #[track_caller]
@@ -43,7 +43,7 @@ fn to_window(w: &World, sale: SaleId) {
 }
 
 /// A payment of `amount` to the sale, mined in the window and confirmed.
-fn paid(w: &World, sale: SaleId, amount: u64) -> zxmr_monero::sim::SimTx {
+fn paid(w: &World, sale: SaleId, amount: u64) -> monero_lightclient::sim::SimTx {
     let s = buyer(w, ALICE).sale(sale).unwrap();
     if w.borrow().tip_height() + 1 < s.terms.start_height {
         to_window(w, sale);
@@ -54,7 +54,7 @@ fn paid(w: &World, sale: SaleId, amount: u64) -> zxmr_monero::sim::SimTx {
 }
 
 /// Register `tx` for `who`, sent by `who`.
-fn register(w: &World, sale: SaleId, tx: &zxmr_monero::sim::SimTx, who: [u8; 32]) -> u128 {
+fn register(w: &World, sale: SaleId, tx: &monero_lightclient::sim::SimTx, who: [u8; 32]) -> u128 {
     let b = buyer(w, who);
     let ixs = b.register(sale, &txid(tx), None, None).unwrap();
     b.submit_all(&ixs).unwrap().into_iter().map(amount).sum()
@@ -226,7 +226,8 @@ fn register_sends_one_message_per_output_paying_the_sale() {
     let me = w.borrow().seller.address();
     let tx = {
         let mut sim = w.borrow_mut();
-        let mut b = zxmr_monero::sim::SimTxBuilder::new().spend(zxmr_monero::sim::random_key_image(&mut sim.rng));
+        let mut b =
+            monero_lightclient::sim::SimTxBuilder::new().spend(monero_lightclient::sim::random_key_image(&mut sim.rng));
         for (to, a) in [(me, XMR), (other, 5 * XMR), (me, 3 * XMR)] {
             b = b.pay(to, a);
         }

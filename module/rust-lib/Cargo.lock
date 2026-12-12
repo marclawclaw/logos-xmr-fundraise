@@ -148,23 +148,23 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 [[package]]
 name = "fundraise-core"
 version = "0.1.0"
-source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=517aa08083b20935489e5d21268b12d3ab4fa972#517aa08083b20935489e5d21268b12d3ab4fa972"
+source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=729714501f52d4476ac8784a84edfda84d766a08#729714501f52d4476ac8784a84edfda84d766a08"
 dependencies = [
  "borsh",
+ "monero-lightclient",
  "serde",
- "zxmr-monero",
 ]
 
 [[package]]
 name = "fundraise_program_types"
 version = "0.1.0"
-source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=517aa08083b20935489e5d21268b12d3ab4fa972#517aa08083b20935489e5d21268b12d3ab4fa972"
+source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=729714501f52d4476ac8784a84edfda84d766a08#729714501f52d4476ac8784a84edfda84d766a08"
 dependencies = [
  "borsh",
  "fundraise-core",
+ "monero-attestation-types",
+ "monero-lightclient",
  "sha2",
- "zxmr-monero",
- "zxmr_attestation_types",
 ]
 
 [[package]]
@@ -286,6 +286,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "monero-attestation-types"
+version = "0.1.0"
+source = "git+https://github.com/marclawclaw/logos-monero-attestation?tag=v0.1.0#7a5d57b5ed62b58f202f428e983840dbde5a0900"
+dependencies = [
+ "borsh",
+ "monero-lightclient",
+ "sha2",
+]
+
+[[package]]
 name = "monero-base58"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -373,12 +383,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "monero-evidence"
+version = "0.1.0"
+source = "git+https://github.com/marclawclaw/logos-monero-attestation?tag=v0.1.0#7a5d57b5ed62b58f202f428e983840dbde5a0900"
+dependencies = [
+ "borsh",
+ "curve25519-dalek",
+ "monero-address",
+ "monero-base58",
+ "monero-oxide",
+ "rand_core",
+ "serde",
+ "zeroize",
+]
+
+[[package]]
 name = "monero-io"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa9f1a95e908282938246cd0206ee37dcbb8b8317b38c32f6760f7483eff8adb"
 dependencies = [
  "std-shims",
+]
+
+[[package]]
+name = "monero-lightclient"
+version = "0.1.0"
+source = "git+https://github.com/marclawclaw/logos-monero-attestation?tag=v0.1.0#7a5d57b5ed62b58f202f428e983840dbde5a0900"
+dependencies = [
+ "borsh",
+ "monero-evidence",
+ "monero-oxide",
+ "serde",
 ]
 
 [[package]]
@@ -718,11 +754,11 @@ dependencies = [
  "hex",
  "logos-rust-sdk",
  "monero-base58",
+ "monero-lightclient",
  "monero-oxide",
  "rand",
  "serde",
  "serde_json",
- "zxmr-monero",
 ]
 
 [[package]]
@@ -770,28 +806,3 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
-
-[[package]]
-name = "zxmr-monero"
-version = "0.1.0"
-source = "git+https://github.com/marclawclaw/zxmr?rev=a96c8f2bcd1bf5acea0d29bc55890acb7064f479#a96c8f2bcd1bf5acea0d29bc55890acb7064f479"
-dependencies = [
- "borsh",
- "curve25519-dalek",
- "monero-address",
- "monero-base58",
- "monero-oxide",
- "rand_core",
- "serde",
- "zeroize",
-]
-
-[[package]]
-name = "zxmr_attestation_types"
-version = "0.1.0"
-source = "git+https://github.com/marclawclaw/zxmr?rev=a96c8f2bcd1bf5acea0d29bc55890acb7064f479#a96c8f2bcd1bf5acea0d29bc55890acb7064f479"
-dependencies = [
- "borsh",
- "sha2",
- "zxmr-monero",
-]
