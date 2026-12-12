@@ -144,10 +144,35 @@ move to [logos-monero-attestation](https://github.com/marclawclaw/logos-monero-a
 
 ## Status
 
-* `fundraise-core`: the sale's logic and its tests (the attacks included:
-  double registration, payments outside the window, early spends, missed key
-  images, pro-rata rounding, a stalled attestation).
-* Next: the core module, then the LEZ program.
+Done:
+
+* `crates/fundraise-core`: the sale's logic and its tests, including the
+  attacks: a double registration (also across sales on one attestation), a
+  proof re-aimed at another account or sale, payments outside the window, too
+  few confirmations, early spends (proven after the fact too), missed key
+  images, pro-rata rounding, and a stalled attestation pushing `R` back.
+* `program/fundraise_program_types`: the program's messages, record layout,
+  token calls and the client's dry run, tested by running a sale from each
+  message's claims alone.
+
+Next:
+
+1. `module/`: `xmr_fundraise_module`, following zXMR's `zxmr_module`
+   (flake.nix, metadata.json, rust-lib; `monero_node_module`, the
+   marclawclaw wallet fork, `lez_core`). Calls: `configure`, `status`
+   (sale, holding, share), `register` (payment proof from a txid, with the tx
+   key from `revealTxKey` or supplied), `register_key_images` (seller:
+   `receivedOutputs` and `exportSignedKeyImages`, one message per key image),
+   `report_spend`, `claim`, plus `open_sale`, `close`, `release_bond`. Submit
+   is zXMR's: `dry_run`, then declare root, caller, claimed records, the
+   attestation's root and records, and the token actors.
+2. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
+   `ProveChecks`), built locally (no Docker), with each message's cycles
+   measured against LEZ's 10M cap (`Register` should be about 3M: one payment
+   proof; `RegisterKeyImage` about 3M).
+3. CI: the module's unit tests and `nix build` of the module.
+4. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
+   crates to logos-monero-attestation once they move.
 
 ## Build and test
 
