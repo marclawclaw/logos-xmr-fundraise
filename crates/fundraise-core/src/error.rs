@@ -4,7 +4,7 @@ use core::fmt;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
     /// The Monero evidence failed a check.
-    Monero(zxmr_monero::Error),
+    Monero(monero_lightclient::Error),
     /// The terms are inconsistent.
     InvalidTerms,
     /// The sale address's keys are not valid points.
@@ -82,8 +82,8 @@ pub enum Error {
     Overflow,
 }
 
-impl From<zxmr_monero::Error> for Error {
-    fn from(e: zxmr_monero::Error) -> Self {
+impl From<monero_lightclient::Error> for Error {
+    fn from(e: monero_lightclient::Error) -> Self {
         Error::Monero(e)
     }
 }

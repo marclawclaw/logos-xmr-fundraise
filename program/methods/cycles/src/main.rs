@@ -12,12 +12,12 @@ use fundraise_methods::CYCLES_ELF;
 use fundraise_program_types::{
     applies, dry_run, is_chain_key, AccountId, Message, Root, State, TokenPrograms, Write, CLOCK_UNITS_PER_SECOND,
 };
-use rand::{rngs::StdRng, SeedableRng};
-use risc0_zkvm::{default_executor, ExecutorEnv};
-use zxmr_monero::{
+use monero_lightclient::{
     attestation::{Attestation, PowMode},
     sim::{random_key_image, SimChain, SimTx, SimTxBuilder, SimWallet, SIM_BLOCK_TIME},
 };
+use rand::{rngs::StdRng, SeedableRng};
+use risc0_zkvm::{default_executor, ExecutorEnv};
 
 include!("../../step.rs");
 

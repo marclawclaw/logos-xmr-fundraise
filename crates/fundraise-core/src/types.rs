@@ -1,13 +1,13 @@
 use alloc::vec::Vec;
 
 use borsh::{BorshDeserialize, BorshSerialize};
-use serde::{Deserialize, Serialize};
-use zxmr_monero::{
+use monero_lightclient::{
     attestation::{PowMode, StallHistory},
     chain::ChainView,
     keys::{Address, Network},
     Hash,
 };
+use serde::{Deserialize, Serialize};
 
 /// A LEZ account: 32 bytes, encoded as LEZ's `AccountId` is.
 pub type AccountId = [u8; 32];
@@ -76,7 +76,7 @@ pub struct AttestationChoice {
     /// The attestation program's account: on LEZ, where its state is read.
     pub program: AccountId,
     /// The hash of the config the seller checked
-    /// ([`zxmr_monero::attestation::AttestationConfig::hash`]): the sale opens
+    /// ([`monero_lightclient::attestation::AttestationConfig::hash`]): the sale opens
     /// only if the program's config has this hash.
     pub config: Hash,
     /// The image id of the attestation program's code, as the seller checked
@@ -120,7 +120,7 @@ impl ChainSource {
             network: chain.network(),
             max_fork_depth: chain.max_fork_depth(),
             retention: chain.retention(),
-            block_time: (zxmr_monero::difficulty::TARGET_SECONDS as Time).saturating_mul(second),
+            block_time: (monero_lightclient::difficulty::TARGET_SECONDS as Time).saturating_mul(second),
             pow: chain.pow(),
         })
     }
@@ -311,7 +311,7 @@ pub fn sale_domain(program: &Hash, source: &ChainSource, sale: SaleId) -> Hash {
     data[33..65].copy_from_slice(&source.program);
     data[65..97].copy_from_slice(&source.config);
     data[97..].copy_from_slice(&sale.to_le_bytes());
-    zxmr_monero::payment::message(b"logos-xmr-fundraise sale", &data)
+    monero_lightclient::payment::message(b"logos-xmr-fundraise sale", &data)
 }
 
 /// What the payment proof of a contribution to the sale with domain `domain`,
@@ -322,5 +322,5 @@ pub fn contribution_message(domain: &Hash, account: &AccountId) -> Hash {
     let mut data = [0u8; 64];
     data[..32].copy_from_slice(domain);
     data[32..].copy_from_slice(account);
-    zxmr_monero::payment::message(b"logos-xmr-fundraise contribution", &data)
+    monero_lightclient::payment::message(b"logos-xmr-fundraise contribution", &data)
 }

@@ -19,7 +19,7 @@
 //! and time), checks everything before changing anything, and returns the
 //! token [`Effect`]s (lock, pay, burn) the surrounding program must carry
 //! out in the same transaction. Monero evidence is checked with
-//! [`zxmr_monero`] against the sale's attestation. [`Program`] runs an
+//! [`monero_lightclient`] against the sale's attestation. [`Program`] runs an
 //! [`Instruction`] on it, the program's ABI.
 //!
 //! The flow:
@@ -50,7 +50,7 @@ mod types;
 
 pub use error::Error;
 pub use instruction::{Instruction, Program, ProgramHead, Returned};
+pub use monero_lightclient as monero;
+pub use monero_lightclient::keys::Address;
 pub use sale::{tags, Fundraise, Globals, EVIDENCE_MARGIN_BLOCKS};
 pub use types::*;
-pub use zxmr_monero as monero;
-pub use zxmr_monero::keys::Address;

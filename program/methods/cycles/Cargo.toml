@@ -10,6 +10,6 @@ fundraise-methods = { path = ".." }
 risc0-zkvm = "3.1.0"
 fundraise_program_types = { path = "../../fundraise_program_types", features = ["devnet"] }
 fundraise-core = { path = "../../../crates/fundraise-core", features = ["devnet"] }
-zxmr-monero = { git = "https://github.com/marclawclaw/zxmr", rev = "a96c8f2bcd1bf5acea0d29bc55890acb7064f479", features = ["sim"] }
+monero-lightclient = { git = "https://github.com/marclawclaw/logos-monero-attestation", tag = "v0.1.0", features = ["sim"] }
 borsh = { version = "1.5", features = ["derive"] }
 rand = "0.8"

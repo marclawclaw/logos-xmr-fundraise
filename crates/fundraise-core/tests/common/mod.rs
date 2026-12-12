@@ -4,14 +4,14 @@ use fundraise_core::{
     contribution_message, AccountId, Amount, AttestationChoice, Context, Effect, Error, Instruction, Outcome, Piconero,
     Program, Returned, Sale, SaleId, Terms, Time,
 };
-use rand::{rngs::StdRng, SeedableRng};
-use zxmr_monero::{
+use monero_lightclient::{
     attestation::{Attestation, AttestationConfig, PowMode, StallHistory},
     chain::ChainView,
     keys::Address,
     sim::{random_key_image, SimChain, SimTx, SimTxBuilder, SimWallet, SIM_BLOCK_TIME},
     Hash,
 };
+use rand::{rngs::StdRng, SeedableRng};
 
 pub const XMR: Piconero = 1_000_000_000_000;
 pub const POOL: Amount = 1_000_000;
