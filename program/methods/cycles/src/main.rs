@@ -58,17 +58,8 @@ impl Lez {
         };
         let choice = AttestationChoice { program: [9; 32], config: attestation.config_hash(), image_id: [0; 32] };
         let seller = SimWallet::random(&mut rng);
-        let mut lez = Lez {
-            root,
-            records: BTreeMap::new(),
-            chain,
-            attestation,
-            now,
-            rng,
-            seller,
-            choice,
-            steps: Vec::new(),
-        };
+        let mut lez =
+            Lez { root, records: BTreeMap::new(), chain, attestation, now, rng, seller, choice, steps: Vec::new() };
         lez.sync();
         lez
     }
@@ -106,7 +97,13 @@ impl Lez {
         };
         let run = dry_run(&self.root, Some(&head), fetch, |s| s.execute(caller, now, ix.clone())).unwrap();
         let out = run.out.unwrap_or_else(|e| panic!("{name}: {e:?}"));
-        let message = Message::Execute { caller, now, ix: borsh::to_vec(&ix).unwrap(), claims: run.claims, attestation: run.attestation };
+        let message = Message::Execute {
+            caller,
+            now,
+            ix: borsh::to_vec(&ix).unwrap(),
+            claims: run.claims,
+            attestation: run.attestation,
+        };
         self.steps.push(Step {
             name: name.into(),
             program: PROGRAM,
@@ -187,7 +184,8 @@ impl Lez {
 
     fn key_image(&mut self, name: &str, sale: SaleId, tx: &SimTx, index: u32) {
         let (key_image, proof) = self.seller.key_image_proof(tx, index, &mut self.rng);
-        let ix = Instruction::RegisterKeyImage { sale, one_time_key: tx.one_time_keys[index as usize], key_image, proof };
+        let ix =
+            Instruction::RegisterKeyImage { sale, one_time_key: tx.one_time_keys[index as usize], key_image, proof };
         self.send(name, SELLER, ix);
     }
 }

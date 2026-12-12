@@ -849,6 +849,37 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
+name = "fundraise-core"
+version = "0.1.0"
+dependencies = [
+ "borsh",
+ "serde",
+ "zxmr-monero",
+]
+
+[[package]]
+name = "fundraise-guest"
+version = "0.1.0"
+dependencies = [
+ "borsh",
+ "fundraise-core",
+ "fundraise_program_types",
+ "lee_core",
+ "risc0-zkvm",
+]
+
+[[package]]
+name = "fundraise_program_types"
+version = "0.1.0"
+dependencies = [
+ "borsh",
+ "fundraise-core",
+ "sha2",
+ "zxmr-monero",
+ "zxmr_attestation_types",
+]
+
+[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2416,31 +2447,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[package]]
-name = "zxmr-core"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "serde",
- "zxmr-monero",
-]
-
-[[package]]
-name = "zxmr-guest"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "lee_core",
- "risc0-zkvm",
- "zxmr-core",
- "zxmr-monero",
- "zxmr-randomx",
- "zxmr_attestation_types",
- "zxmr_program_types",
-]
-
-[[package]]
 name = "zxmr-monero"
 version = "0.1.0"
+source = "git+https://github.com/marclawclaw/zxmr?rev=a96c8f2bcd1bf5acea0d29bc55890acb7064f479#a96c8f2bcd1bf5acea0d29bc55890acb7064f479"
 dependencies = [
  "borsh",
  "curve25519-dalek",
@@ -2453,30 +2462,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "zxmr-randomx"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "sha2",
- "zxmr-monero",
-]
-
-[[package]]
 name = "zxmr_attestation_types"
 version = "0.1.0"
+source = "git+https://github.com/marclawclaw/zxmr?rev=a96c8f2bcd1bf5acea0d29bc55890acb7064f479#a96c8f2bcd1bf5acea0d29bc55890acb7064f479"
 dependencies = [
  "borsh",
  "sha2",
  "zxmr-monero",
-]
-
-[[package]]
-name = "zxmr_program_types"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "sha2",
- "zxmr-core",
- "zxmr-monero",
- "zxmr_attestation_types",
 ]

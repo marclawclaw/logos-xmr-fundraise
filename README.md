@@ -208,11 +208,53 @@ register for a fresh account.
 |---|---|
 | [`crates/fundraise-core`](crates/fundraise-core) | The sale as a pure state machine, reached through an `Instruction` enum, with its tests. |
 | `module/` | `xmr_fundraise_module`, the Logos core module: builds the evidence and submits instructions. |
-| `program/` | The LEZ program. |
+| `program/fundraise_program_types` | The program's messages, record layout, token calls and the client's dry run. |
+| `program/methods` | The guest (`guest/src/bin/fundraise.rs`), built with risc0-build, and `cycles`, which measures it. |
 
 The Monero light client and evidence checks (`zxmr-monero`) and the
 attestation program's types come from zXMR, pinned by git revision, until they
 move to [logos-monero-attestation](https://github.com/marclawclaw/logos-monero-attestation).
+
+## Cycles
+
+LEZ caps a transaction at 10M cycles. Each message's cost is mostly its
+Monero check, so every message fits in one transaction:
+
+| Message | Cycles | Records claimed | Attestation records read | Message bytes |
+|---|---:|---:|---:|---:|
+| OpenSale | 1,990,000 | 1 | 0 | 645 |
+| Register | 2,950,000 | 3 | 2 | 1,600 to 1,700 |
+| RegisterKeyImage | 3,120,000 to 3,150,000 | 3 | 0 | 955 |
+| ReportSpend | 180,000 | 3 | 2 | 1,634 |
+| MissedKeyImage | 60,000 | 2 | 0 | 789 |
+| Close | 31,000 | 1 | 0 | 821 |
+| Claim | 53,000 | 2 | 0 | 641 |
+| ReleaseBond | 45,000 | 1 | 0 | 821 |
+| ReclaimPool | 43,000 | 1 | 0 | 821 |
+
+`Register` is one payment proof; `RegisterKeyImage` one key image proof;
+`ReportSpend` reads a transaction's key images and needs no curve
+arithmetic. `OpenSale` decodes the sale address's keys as curve points.
+
+The counts are the program's own work in RISC Zero's executor, with the
+guest's accelerated curve arithmetic: decoding the message and the root,
+loading the claims and the attestation's records, running the instruction,
+planning the token calls, and computing the writes and the new root
+(`program/methods/guest/src/bin/cycles.rs`). A transaction also runs LEZ's
+framing, an `Apply` on each claimed record, the attestation's `Expect` when
+it reads one, and the token calls. They are not measured here. zXMR's
+similar messages, measured whole on a sequencer, cost 0.35M to 0.65M
+cycles beyond their proof checks (its docs/gas.md: `ProveDeposit` 3.34M
+with a 2.7M payment proof, `RegisterDepositKeyImage` 3.44M with a 3.07M key
+image proof). Expect about 3.5M for a `Register` and 3.8M for a
+`RegisterKeyImage`.
+
+```sh
+cd program/methods && cargo run --release -p fundraise-cycles
+```
+
+The guest is built locally (risc0 toolchain, no Docker), so its image id is
+not reproducible across machines.
 
 ## Status
 
@@ -249,6 +291,8 @@ Done:
 * Module calls `sales` (pages through sales) and `scan_spends` (a watcher's
   scan of up to 1000 Monero blocks in a sale's window for spends of its
   registered key images), tested in memory.
+* The guest (`program/methods`), adapted from zXMR's, and its cycles above.
+  CI checks it with clippy on the host target; it does not build the ELF.
 * A regtest test of the module (`module/rust-lib/tests/regtest.rs`, ignored by
   default): register from the wallet's tx key and from a given key, the
   seller's key images, an early spend found by `scan_spends` and reported.
@@ -256,14 +300,9 @@ Done:
 
 Next:
 
-1. CI: the regtest step of the `module` job failed in run 48945353598
-   though the test passes locally; read its log and fix.
-2. The guest, on branch `wip/guest` (not built yet): `program/methods`, a
-   risc0-build workspace of its own with the program guest
-   (`guest/src/bin/fundraise.rs`, zXMR's `zxmr.rs` without `ProveChecks`) and
-   a cycle guest and host (`cargo run --release -p fundraise-cycles` in
-   `program/methods`) that time the program's work on every instruction.
-   Build it, measure, put the numbers here, merge.
+1. Deploy to a LEZ sequencer and drive a sale end to end, measuring whole
+   transactions (zXMR's `smoke`).
+2. The fundraise UI, a Basecamp app of its own in this repo.
 3. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
    crates to logos-monero-attestation once they move.
 
@@ -278,6 +317,13 @@ watching.
 
 ```sh
 cargo test --workspace
+cargo test --manifest-path program/Cargo.toml
+# The module, and its regtest test (monerod and monero-wallet-rpc on PATH:
+# tools/install-monero.sh):
+cargo test --manifest-path module/rust-lib/Cargo.toml --no-default-features
+cargo test --manifest-path module/rust-lib/Cargo.toml --no-default-features --test regtest -- --ignored
+# The guest, and its cycles:
+cd program/methods && cargo run --release -p fundraise-cycles
 # The logic as the program's guest builds it:
 cargo build -p fundraise-core --no-default-features --target riscv32imac-unknown-none-elf
 ```
