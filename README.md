@@ -243,16 +243,17 @@ Done:
   claimed records change) over a synthetic Monero chain, with buyer and
   seller wallets. Every call and its refusals are tested, and that each
   account a message declares is needed.
+* CI: the module's lints and tests (`module`) and its `nix build`
+  (`module-nix`), which compiles the glue against the generated clients.
 
 Next:
 
-1. The module's `nix build ./module` in CI (`module-nix`).
-2. A regtest test like zXMR's, if monerod can be installed (it isn't here).
-3. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
+1. A regtest test like zXMR's, if monerod can be installed (it isn't here).
+2. `program/methods/guest`: the guest (zXMR's `zxmr.rs`, without
    `ProveChecks`), built locally with risc0-build (no Docker), with each
    message's cycles measured against LEZ's 10M cap (`Register` should be about
    3M: one payment proof; `RegisterKeyImage` about 3M).
-4. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
+3. Later: private proof checks as in zXMR's docs/gas.md; switch from zXMR's
    crates to logos-monero-attestation once they move.
 
 ## Build and test
