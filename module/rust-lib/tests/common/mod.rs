@@ -21,6 +21,7 @@ use std::{
 use fundraise_core::{
     monero::{
         attestation::{Attestation, AttestationConfig, PowMode, StallHistory},
+        chain::HeaderChain,
         keys::Address,
         store::Partial,
         Hash,
@@ -86,8 +87,19 @@ impl Sim {
     /// LEZ with both programs initialized, the attestation following a fresh
     /// synthetic chain; the seller funded with the pool's and bond's tokens.
     pub fn new() -> World {
+        Self::build(SimChain::new())
+    }
+
+    /// LEZ as [`Sim::new`] makes it, the attestation following `chain`, a
+    /// light client of another chain (a regtest node's).
+    pub fn following(chain: HeaderChain) -> World {
+        let mut sim = SimChain::new();
+        sim.chain = chain;
+        Self::build(sim)
+    }
+
+    fn build(mut chain: SimChain) -> World {
         let mut rng = StdRng::seed_from_u64(3);
-        let mut chain = SimChain::new();
         let config = *Attestation::from_chain(chain.chain.clone(), PowMode::Unchecked, MS, 0).config();
         chain.chain = chain.chain.clone().with_attestation(config.hash());
         let now = (chain.chain.tip().timestamp + 1) * MS;
