@@ -639,12 +639,12 @@
     "logos-monero-nix_2": {
       "inputs": {
         "logos-nix": [
-          "monero_wallet_core_module",
+          "phi_monero_wallet_core_module",
           "logos-module-builder",
           "logos-nix"
         ],
         "nixpkgs": [
-          "monero_wallet_core_module",
+          "phi_monero_wallet_core_module",
           "logos-module-builder",
           "nixpkgs"
         ]
@@ -667,14 +667,14 @@
     "logos-monero-nix_3": {
       "inputs": {
         "logos-nix": [
-          "monero_wallet_core_module",
+          "phi_monero_wallet_core_module",
           "monero_node_module",
           "monerod_module",
           "logos-module-builder",
           "logos-nix"
         ],
         "nixpkgs": [
-          "monero_wallet_core_module",
+          "phi_monero_wallet_core_module",
           "monero_node_module",
           "monerod_module",
           "logos-module-builder",
@@ -1702,7 +1702,7 @@
     "monero_node_module_2": {
       "inputs": {
         "logos-module-builder": [
-          "monero_wallet_core_module",
+          "phi_monero_wallet_core_module",
           "logos-module-builder"
         ],
         "monerod_module": "monerod_module_2",
@@ -1719,29 +1719,6 @@
       "original": {
         "owner": "logos-co",
         "repo": "logos-monero-node-module",
-        "type": "github"
-      }
-    },
-    "monero_wallet_core_module": {
-      "inputs": {
-        "logos-module-builder": [
-          "logos-module-builder"
-        ],
-        "logos-monero-nix": "logos-monero-nix_2",
-        "monero_node_module": "monero_node_module_2"
-      },
-      "locked": {
-        "lastModified": 1797037138,
-        "narHash": "sha256-qpjUEuTQ7xx1PImQ2Fr/E94KXy4qyLZO4yBnV74ISpc=",
-        "owner": "marclawclaw",
-        "repo": "logos-monero-wallet-core-module",
-        "rev": "24092d27be2e4320d0e5b90f1bea1245ab27eb85",
-        "type": "github"
-      },
-      "original": {
-        "owner": "marclawclaw",
-        "repo": "logos-monero-wallet-core-module",
-        "rev": "24092d27be2e4320d0e5b90f1bea1245ab27eb85",
         "type": "github"
       }
     },
@@ -1770,7 +1747,7 @@
     "monerod_module_2": {
       "inputs": {
         "logos-module-builder": [
-          "monero_wallet_core_module",
+          "phi_monero_wallet_core_module",
           "monero_node_module",
           "logos-module-builder"
         ],
@@ -2752,12 +2729,35 @@
         "type": "github"
       }
     },
+    "phi_monero_wallet_core_module": {
+      "inputs": {
+        "logos-module-builder": [
+          "logos-module-builder"
+        ],
+        "logos-monero-nix": "logos-monero-nix_2",
+        "monero_node_module": "monero_node_module_2"
+      },
+      "locked": {
+        "lastModified": 1798623145,
+        "narHash": "sha256-Rt6JGL8f1vyACNrBEIpq0zuYpfBWWejUiIn8vKQsxE4=",
+        "owner": "marclawclaw",
+        "repo": "logos-monero-wallet-core-module",
+        "rev": "d3317d8beadf138665ed7d6d7623fa9da1a4ec33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "marclawclaw",
+        "repo": "logos-monero-wallet-core-module",
+        "rev": "d3317d8beadf138665ed7d6d7623fa9da1a4ec33",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "lez_core": "lez_core",
         "logos-module-builder": "logos-module-builder",
         "monero_node_module": "monero_node_module",
-        "monero_wallet_core_module": "monero_wallet_core_module",
+        "phi_monero_wallet_core_module": "phi_monero_wallet_core_module",
         "tor_module": [
           "monero_node_module",
           "tor_module"
@@ -2828,7 +2828,7 @@
     "tor_module_2": {
       "inputs": {
         "logos-module-builder": [
-          "monero_wallet_core_module",
+          "phi_monero_wallet_core_module",
           "monero_node_module",
           "logos-module-builder"
         ]

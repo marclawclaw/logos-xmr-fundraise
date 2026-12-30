@@ -1,9 +1,9 @@
 //! What the module needs from a Monero wallet.
 //!
-//! `monero_wallet_core_module` keeps the keys. Upstream it lacks the
-//! transaction key, received outputs and signed key images
-//! (logos-co/logos-monero-wallet-core-module#25); marclawclaw's fork adds them
-//! (`revealTxKey`, `receivedOutputs`, `exportSignedKeyImages`). A buyer's
+//! `phi_monero_wallet_core_module`, marclawclaw's fork, keeps the keys.
+//! Upstream `monero_wallet_core_module` lacks the transaction key, received
+//! outputs and signed key images (logos-co/logos-monero-wallet-core-module#25);
+//! the fork adds them (`revealTxKey`, `receivedOutputs`, `exportSignedKeyImages`). A buyer's
 //! wallet gives the transaction key of its payment; the seller's gives the key
 //! images of what the sale address received. The parsers below read the
 //! replies. Copied from zXMR's `zxmr_module`.

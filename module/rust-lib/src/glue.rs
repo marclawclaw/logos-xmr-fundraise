@@ -7,7 +7,7 @@
 //! addresses as their strings.
 //!
 //! The adapters below implement [`Node`], [`Wallet`] and [`Lez`] with the
-//! generated clients of `monero_node_module`, `monero_wallet_core_module`
+//! generated clients of `monero_node_module`, `phi_monero_wallet_core_module`
 //! (marclawclaw's fork, which adds the transaction key, received outputs and
 //! signed key images) and `lez_core`, as zXMR's `zxmr_module` does. The
 //! wallet's sensitive calls take its password, which a method passes as
@@ -125,7 +125,7 @@ impl Node for NodeClient {
     }
 }
 
-/// `monero_wallet_core_module` (marclawclaw's fork). The calls that reveal
+/// `phi_monero_wallet_core_module` (marclawclaw's fork). The calls that reveal
 /// secrets or sign take the password.
 struct WalletClient {
     password: Option<String>,
@@ -139,23 +139,23 @@ impl WalletClient {
 
 /// A wallet module reply: its result, or its error.
 fn wallet_reply(r: std::result::Result<Value, impl std::fmt::Display>) -> Result<Value> {
-    unwrap_ok(&r.map_err(|e| format!("monero_wallet_core_module: {e}"))?.to_string())
-        .map_err(|e| format!("monero_wallet_core_module: {e}"))
+    unwrap_ok(&r.map_err(|e| format!("phi_monero_wallet_core_module: {e}"))?.to_string())
+        .map_err(|e| format!("phi_monero_wallet_core_module: {e}"))
 }
 
 impl Wallet for WalletClient {
     fn tx_key(&self, txid: &str) -> Result<Vec<u8>> {
         let password = self.password("the transaction key")?;
-        wallet::parse_tx_key(&wallet_reply(modules().monero_wallet_core_module.reveal_tx_key(password, txid))?)
+        wallet::parse_tx_key(&wallet_reply(modules().phi_monero_wallet_core_module.reveal_tx_key(password, txid))?)
     }
 
     fn received_outputs(&self) -> Result<Vec<ReceivedOutput>> {
-        wallet::parse_received_outputs(&wallet_reply(modules().monero_wallet_core_module.received_outputs())?)
+        wallet::parse_received_outputs(&wallet_reply(modules().phi_monero_wallet_core_module.received_outputs())?)
     }
 
     fn signed_key_images(&self) -> Result<Vec<(Hash, [u8; 64])>> {
         let password = self.password("the signed key images")?;
-        let r = modules().monero_wallet_core_module.export_signed_key_images(password, true);
+        let r = modules().phi_monero_wallet_core_module.export_signed_key_images(password, true);
         wallet::parse_signed_key_images(&wallet_reply(r)?)
     }
 }

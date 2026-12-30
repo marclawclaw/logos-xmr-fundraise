@@ -5,8 +5,8 @@
 //!
 //! * from Monero ([`Monero`]: `monero_node_module` through [`NodeMonero`]):
 //!   transactions and their inclusion proofs;
-//! * from the wallet ([`Wallet`]: marclawclaw's fork of
-//!   `monero_wallet_core_module`): a buyer's transaction keys for payment
+//! * from the wallet ([`Wallet`]: `phi_monero_wallet_core_module`,
+//!   marclawclaw's fork): a buyer's transaction keys for payment
 //!   proofs, and the seller's received outputs and signed key images. A
 //!   payment's transaction key may also be given, for a payment from another
 //!   wallet;
