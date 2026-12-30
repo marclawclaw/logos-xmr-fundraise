@@ -148,7 +148,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 [[package]]
 name = "fundraise-core"
 version = "0.1.0"
-source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=517aa08083b20935489e5d21268b12d3ab4fa972#517aa08083b20935489e5d21268b12d3ab4fa972"
+source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=c4bbd8899d05a5f680fe071c00bf121029b83224#c4bbd8899d05a5f680fe071c00bf121029b83224"
 dependencies = [
  "borsh",
  "serde",
@@ -158,7 +158,7 @@ dependencies = [
 [[package]]
 name = "fundraise_program_types"
 version = "0.1.0"
-source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=517aa08083b20935489e5d21268b12d3ab4fa972#517aa08083b20935489e5d21268b12d3ab4fa972"
+source = "git+https://github.com/marclawclaw/logos-xmr-fundraise?rev=c4bbd8899d05a5f680fe071c00bf121029b83224#c4bbd8899d05a5f680fe071c00bf121029b83224"
 dependencies = [
  "borsh",
  "fundraise-core",
