@@ -1,7 +1,7 @@
 {
   "name": "xmr_fundraise_module",
   "display_name": "XMR fundraise",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "core",
   "interface": "cdylib",
   "category": "wallet",
@@ -10,7 +10,7 @@
   "main": "xmr_fundraise_module_plugin",
   "dependencies": [
     { "name": "monero_node_module", "version": "~0.2.0" },
-    { "name": "monero_wallet_core_module", "version": "~0.0.1" },
+    { "name": "phi_monero_wallet_core_module", "version": "~0.3.0" },
     { "name": "lez_core", "version": "~0.8.1" }
   ],
   "include": [],

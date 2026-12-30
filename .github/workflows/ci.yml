@@ -128,7 +128,7 @@ jobs:
 
   module-nix:
     # The module as Logos builds it: the glue compiled against the generated
-    # clients of monero_node_module, monero_wallet_core_module and lez_core.
+    # clients of monero_node_module, phi_monero_wallet_core_module and lez_core.
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
