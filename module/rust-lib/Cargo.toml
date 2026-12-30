@@ -16,8 +16,8 @@ crate-type = ["staticlib", "rlib"]
 # The sale and its program, pinned. The builder copies only this crate, so a
 # path dependency on ../../crates would not resolve in the Nix build. Bump the
 # rev after changing them.
-fundraise-core = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "729714501f52d4476ac8784a84edfda84d766a08" }
-fundraise_program_types = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "729714501f52d4476ac8784a84edfda84d766a08", features = ["devnet"] }
+fundraise-core = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "42fdfcc9e3806de423c09c5e841826e2c981c20e" }
+fundraise_program_types = { git = "https://github.com/marclawclaw/logos-xmr-fundraise", rev = "42fdfcc9e3806de423c09c5e841826e2c981c20e", features = ["devnet"] }
 monero-oxide = { version = "0.1", features = ["std"] }
 monero-base58 = "0.1"
 borsh = "1.5"
